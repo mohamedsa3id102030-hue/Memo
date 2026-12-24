@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — مريومه</title>
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --card: #15192b;
+      --gold: #f5c96b;
+      --text: #f7f4ec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #1b2240 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .gate, .scene { width: 100%; max-width: 780px; text-align: center; }
+    .gate {
+      background: rgba(21, 25, 43, 0.9);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+      border-radius: 24px;
+      padding: 40px 24px;
+    }
+    .gate h1 { font-size: 2rem; color: var(--gold); margin-bottom: 16px; }
+    .gate input {
+      width: 200px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 201, 107, 0.5);
+      background: #0d101d;
+      color: var(--text);
+      font-size: 1.2rem;
+      text-align: center;
+      outline: none;
+    }
+    .gate button, .action-btn {
+      margin-top: 14px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #17130a;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    .err { color: #ff8b8b; margin-top: 10px; min-height: 22px; font-size: 0.95rem; }
+    .scene { display: none; }
+    .scene.active { display: block; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 201, 107, 0.45);
+      color: var(--gold);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+    .sky-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 430px;
+      margin: 0 auto 24px;
+    }
+    svg.strings {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+      border: none;
+      cursor: pointer;
+    }
+    .center-heart {
+      position: absolute;
+      left: 50%;
+      top: 43%;
+      transform: translate(-50%, -50%);
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 28px rgba(245, 201, 107, 0.35);
+      cursor: pointer;
+      background: var(--card);
+    }
+    .center-heart img, .polaroid img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .polaroids {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 640px;
+      margin: 66px auto 24px;
+    }
+    .polaroid {
+      position: relative;
+      background: #fff9ed;
+      color: #201c16;
+      padding: 10px 10px 36px;
+      border-radius: 6px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -78px;
+      left: 50%;
+      width: 2px;
+      height: 78px;
+      background: linear-gradient(to bottom, transparent, var(--gold));
+      transform: translateX(-50%);
+    }
+    .polaroid .frame { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 3px; }
+    .polaroid .cap { margin-top: 10px; font-weight: 700; font-size: 0.95rem; }
+    .quote-box {
+      min-height: 54px;
+      margin: 12px auto 22px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(21, 25, 43, 0.85);
+      border: 1px solid rgba(245, 201, 107, 0.25);
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .cd-item {
+      background: var(--card);
+      border: 1px solid rgba(245, 201, 107, 0.3);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 84px;
+    }
+    .cd-item strong { display: block; font-size: 1.4rem; color: var(--gold); }
+    .outro {
+      background: rgba(21, 25, 43, 0.92);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid rgba(245, 201, 107, 0.3);
+    }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .secret-note {
+      display: none;
+      margin-top: 14px;
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 14, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      z-index: 50;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 540px);
+      max-height: 72vh;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+    }
+    .lightbox p { margin-top: 14px; font-size: 1.1rem; color: var(--text); }
+    .lightbox button {
+      margin-top: 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gold);
+      color: #17130a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <section class="gate" id="gate">
+    <h1>2027</h1>
+    <input id="passInput" type="password" placeholder="••••" autocomplete="off" />
+    <div><button id="unlockBtn" type="button">دخول</button></div>
+    <div class="err" id="errMsg"></div>
+  </section>
+
+  <main class="scene" id="scene">
+    <div class="badge">بداية 2027</div>
+
+    <div class="sky-wrap" id="skyWrap">
+      <svg class="strings" viewBox="0 0 560 430" id="stringsSvg"></svg>
+      <button class="center-heart" id="centerBtn" type="button" aria-label="الصورة الرئيسية">
+        <img id="centerImg" alt="صورة القلب" />
+      </button>
+    </div>
+
+    <div class="quote-box" id="quoteBox">اختاري أي نجمة من السما</div>
+
+    <div class="polaroids">
+      <div class="polaroid" data-idx="0">
+        <div class="frame"><img id="polImg0" alt="أول ذكرى" /></div>
+        <div class="cap" id="polCap0"></div>
+      </div>
+      <div class="polaroid" data-idx="1">
+        <div class="frame"><img id="polImg1" alt="وضحكتك الحلوة" /></div>
+        <div class="cap" id="polCap1"></div>
+      </div>
+      <div class="polaroid" data-idx="2">
+        <div class="frame"><img id="polImg2" alt="ذكرى ثالثة" /></div>
+        <div class="cap" id="polCap2"></div>
+      </div>
+    </div>
+
+    <div class="countdown" id="countdown"></div>
+
+    <div class="outro">
+      <p>إلى مريومه — من أم رحاب</p>
+      <div class="actions-row">
+        <button class="action-btn" id="smileBtn" type="button">افتحي ده لو ابتسمتي 😊</button>
+        <button class="action-btn" id="pickPhotosBtn" type="button">تثبيت الصور من الجهاز</button>
+        <button class="action-btn" id="downloadBtn" type="button">تحميل للذكرى</button>
+      </div>
+      <input id="photoPicker" type="file" accept="image/*" multiple hidden />
+      <div class="secret-note" id="secretNote">ضحكتك هي أحلى حاجة في السنة كلها.</div>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lbImg" alt="عرض مكبر" />
+    <p id="lbCap"></p>
+    <button id="closeLb" type="button">إغلاق</button>
+  </div>
+
+  <script>
+    const FALLBACK_PHOTOS = {
+      center: "center.jpg",
+      polaroid1: "pic1.jpg",
+      polaroid2: "pic2.jpg",
+      polaroid3: "pic3.jpg"
+    };
+
+    const POLAROID_CAPTIONS = [
+      "أول ذكرى",
+      "وضحكتك الحلوة",
+      "مع بعض في 2027"
+    ];
+
+    const STAR_QUOTES = [
+      "كل عام وأنتِ النور",
+      "أجمل بداية لسنة جديدة",
+      "وجودك بيخلي الأيام أهدى",
+      "في كل تفصيلة أثر جميل",
+      "مريومه",
+      "راحة بال وقلب طيب",
+      "أقرب حكاية للقلب",
+      "بدايات أجمل لسه جاية",
+      "دايمًا في البال",
+      "إلى 28/4/2027"
+    ];
+
+    const STARS = [
+      { x: 28, y: 20, stringTo: [14, 100] },
+      { x: 40, y: 12 },
+      { x: 50, y: 22 },
+      { x: 60, y: 12 },
+      { x: 72, y: 20, stringTo: [86, 100] },
+      { x: 84, y: 38 },
+      { x: 73, y: 58 },
+      { x: 58, y: 74 },
+      { x: 50, y: 88, stringTo: [50, 100] },
+      { x: 27, y: 58 }
+    ];
+
+    const STORAGE_KEY = "marioma_2027_photos_v1";
+
+    function readSavedPhotos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function getActivePhotos() {
+      const saved = readSavedPhotos();
+      return {
+        center: saved.center || FALLBACK_PHOTOS.center,
+        polaroid1: saved.polaroid1 || FALLBACK_PHOTOS.polaroid1,
+        polaroid2: saved.polaroid2 || FALLBACK_PHOTOS.polaroid2,
+        polaroid3: saved.polaroid3 || FALLBACK_PHOTOS.polaroid3
+      };
+    }
+
+    const gate = document.getElementById("gate");
+    const scene = document.getElementById("scene");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errMsg = document.getElementById("errMsg");
+
+    function unlock() {
+      const val = passInput.value.trim();
+      if (val === "2027" || val === "٢٠٢٧") {
+        gate.style.display = "none";
+        scene.classList.add("active");
+      } else {
+        errMsg.textContent = "الرمز غير صحيح";
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+
+    const skyWrap = document.getElementById("skyWrap");
+    const stringsSvg = document.getElementById("stringsSvg");
+    const quoteBox = document.getElementById("quoteBox");
+
+    STARS.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star";
+      btn.style.left = s.x + "%";
+      btn.style.top = s.y + "%";
+      btn.setAttribute("aria-label", "نجمة " + (idx + 1));
+      btn.addEventListener("click", () => {
+        quoteBox.textContent = STAR_QUOTES[idx] || "";
+      });
+      skyWrap.appendChild(btn);
+
+      if (s.stringTo) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", (s.x / 100) * 560);
+        line.setAttribute("y1", (s.y / 100) * 430);
+        line.setAttribute("x2", (s.stringTo[0] / 100) * 560);
+        line.setAttribute("y2", 430);
+        line.setAttribute("stroke", "rgba(245, 201, 107, 0.55)");
+        line.setAttribute("stroke-width", "1.5");
+        stringsSvg.appendChild(line);
+      }
+    });
+
+    const centerImg = document.getElementById("centerImg");
+    const polImgs = [0, 1, 2].map((i) => document.getElementById("polImg" + i));
+
+    function renderPhotos() {
+      const photos = getActivePhotos();
+      centerImg.src = photos.center;
+      const list = [photos.polaroid1, photos.polaroid2, photos.polaroid3];
+      polImgs.forEach((img, i) => {
+        img.src = list[i];
+        document.getElementById("polCap" + i).textContent = POLAROID_CAPTIONS[i] || "";
+      });
+    }
+    renderPhotos();
+
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+
+    function openLightbox(src, cap) {
+      lbImg.src = src;
+      lbCap.textContent = cap;
+      lightbox.classList.add("open");
+    }
+
+    document.getElementById("centerBtn").addEventListener("click", () => {
+      openLightbox(getActivePhotos().center, "2027 — مريومه");
+    });
+
+    document.querySelectorAll(".polaroid").forEach((el) => {
+      el.addEventListener("click", () => {
+        const idx = Number(el.dataset.idx);
+        const photos = getActivePhotos();
+        const list = [photos.polaroid1, photos.polaroid2, photos.polaroid3];
+        openLightbox(list[idx], POLAROID_CAPTIONS[idx] || "");
+      });
+    });
+
+    document.getElementById("closeLb").addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); });
+
+    const photoPicker = document.getElementById("photoPicker");
+    document.getElementById("pickPhotosBtn").addEventListener("click", () => photoPicker.click());
+
+    photoPicker.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      const keys = ["center", "polaroid1", "polaroid2", "polaroid3"];
+      const saved = readSavedPhotos();
+
+      for (let i = 0; i < files.length; i++) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(files[i]);
+        });
+        saved[keys[i]] = dataUrl;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch {
+        alert("حجم الصور كبير على التخزين المحلي، جرّب صور أصغر.");
+      }
+      renderPhotos();
+    });
+
+    const countdownEl = document.getElementById("countdown");
+    const targetDate = new Date("2027-04-28T00:00:00").getTime();
+
+    function renderCountdown() {
+      const diff = Math.max(0, targetDate - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      countdownEl.innerHTML = [
+        ["يوم", days],
+        ["ساعة", hours],
+        ["دقيقة", mins],
+        ["ثانية", secs]
+      ].map(([label, val]) => `<div class="cd-item"><strong>${val}</strong><span>${label}</span></div>`).join("");
+    }
+    renderCountdown();
+    setInterval(renderCountdown, 1000);
+
+    document.getElementById("smileBtn").addEventListener("click", () => {
+      document.getElementById("secretNote").style.display = "block";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = getActivePhotos().center;
+      a.download = "center.jpg";
+      a.click();
+    });
+  </script>
+</body>
+</html>
