@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>في سما معموله لينا احنا الاتنين</title>
+  <style>
+    /* إعادة ضبط أساسية ومنع التمرير الجانبي */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #240d3a 0%, #4d1438 52%, #1c092b 100%);
+      color: #f9f4ff;
+      font-family: "Cairo", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* خلفية نجوم خفيفة متلألئة بدون أي اعتماد خارجي */
+    .twinkle-field {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff4cc;
+      opacity: 0.25;
+      animation: bgTwinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes bgTwinkle {
+      0%, 100% {
+        opacity: 0.16;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.78;
+        transform: scale(1.25);
+      }
+    }
+
+    /* حاوية التطبيق المتجاوبة */
+    .app-frame {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 28px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* شاشة القفل بباسورد السنة الجديدة */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: linear-gradient(180deg, #240d3a 0%, #4d1438 52%, #1c092b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .crescent-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      pointer-events: none;
+    }
+
+    .crescent-svg {
+      width: 46px;
+      height: 46px;
+      filter: drop-shadow(0 0 14px rgba(246, 204, 106, 0.55));
+      animation: crescentFloat 4.2s ease-in-out infinite;
+    }
+
+    .crescent-svg.small {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 0 10px rgba(246, 204, 106, 0.48));
+    }
+
+    @keyframes crescentFloat {
+      0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+        opacity: 0.92;
+      }
+      50% {
+        transform: translateY(-4px) rotate(-4deg);
+        opacity: 1;
+      }
+    }
+
+    .lock-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 8px;
+      color: #fff7e2;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .lock-subtitle {
+      font-size: 0.98rem;
+      color: rgba(249, 244, 255, 0.8);
+      margin: 0 0 26px;
+    }
+
+    .lock-input {
+      width: 100%;
+      max-width: 240px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(246, 204, 106, 0.38);
+      background: rgba(22, 9, 36, 0.78);
+      color: #ffe8a3;
+      font-size: 1.35rem;
+      text-align: center;
+      letter-spacing: 6px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .lock-input:focus {
+      border-color: #f6cc6a;
+      box-shadow: 0 0 0 3px rgba(246, 204, 106, 0.2);
+    }
+
+    .lock-btn {
+      width: 100%;
+      max-width: 240px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #f3c65f, #d99b38);
+      color: #1f0d2b;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(217, 155, 56, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .lock-btn:active {
+      transform: scale(0.97);
+    }
+
+    .lock-error {
+      min-height: 24px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: #ff9eb5;
+    }
+
+    .shake {
+      animation: shakeAnim 0.35s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* الترويسة */
+    .header {
+      text-align: center;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.82rem;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #fff6df;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    .counter {
+      margin-top: 8px;
+      font-size: 1.12rem;
+      color: rgba(255, 246, 223, 0.88);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* منطقة الكوكبة */
+    .constellation-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      max-width: 392px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto;
+    }
+
+    svg.sky-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      position: relative;
+      z-index: 1;
+    }
+
+    .heart-fill {
+      fill: rgba(114, 24, 52, 0.68);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .heart-fill.visible {
+      opacity: 1;
+    }
+
+    .heart-outline {
+      fill: none;
+      stroke: #f5c862;
+      stroke-width: 2.6;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-dasharray: 1400;
+      stroke-dashoffset: 1400;
+      transition: stroke-dashoffset 1.35s ease;
+      filter: drop-shadow(0 0 6px rgba(245, 200, 98, 0.45));
+    }
+
+    .heart-outline.visible {
+      stroke-dashoffset: 0;
+    }
+
+    /* رسالة منتصف القلب: مخفية تمامًا من 0/10 إلى 9/10 */
+    .heart-center-love {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 62px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff2c6;
+      text-shadow: 0 0 16px rgba(246, 204, 106, 0.78), 0 3px 12px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.86) translateY(6px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .heart-center-love.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      animation: centerLovePulse 2.8s ease-in-out 0.85s infinite;
+    }
+
+    @keyframes centerLovePulse {
+      0%, 100% {
+        transform: scale(1);
+        text-shadow: 0 0 18px rgba(246, 204, 106, 0.78), 0 4px 16px rgba(0, 0, 0, 0.52);
+      }
+      50% {
+        transform: scale(1.05);
+        text-shadow: 0 0 28px rgba(255, 230, 156, 1), 0 4px 18px rgba(0, 0, 0, 0.56);
+      }
+    }
+
+    .star-group {
+      cursor: pointer;
+      transition: transform 0.22s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .star-group:active {
+      transform: scale(0.9);
+    }
+
+    .star-shape {
+      fill: rgba(164, 158, 186, 0.38);
+      transition: fill 0.35s ease, filter 0.35s ease;
+    }
+
+    .star-group.lit .star-shape {
+      fill: #f6cc6a;
+      filter: drop-shadow(0 0 10px rgba(246, 204, 106, 0.85));
+    }
+
+    .star-group.secret.lit .star-shape {
+      fill: #ffe599;
+      filter: drop-shadow(0 0 16px rgba(255, 224, 130, 1));
+    }
+
+    /* منطقة الرسائل والخاتمة */
+    .message-area {
+      width: 100%;
+      min-height: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 10px 16px;
+      gap: 14px;
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: 1.22rem;
+      line-height: 1.75;
+      color: #fffaf0;
+      font-weight: 500;
+    }
+
+    .finale-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fadeUp 0.55s ease forwards;
+    }
+
+    .finale-box.visible {
+      display: flex;
+    }
+
+    .finale-lead {
+      margin: 0;
+      font-size: 1.48rem;
+      line-height: 1.45;
+      font-weight: 700;
+      color: #fff2c6;
+      text-shadow: 0 0 18px rgba(246, 204, 106, 0.45), 0 3px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .finale-question {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffe69c;
+    }
+
+    .finale-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      padding: 11px 28px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f6cc6a, #df9f38);
+      color: #22112b;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(246, 204, 106, 0.3);
+      transition: transform 0.16s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.95);
+    }
+
+    .final-wish {
+      display: none;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #fff7e0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .final-wish.visible {
+      display: block;
+    }
+
+    /* إشعار ختامي ناعم عند اكتمال النجوم العشر */
+    .completion-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 30;
+      max-width: calc(100% - 32px);
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(28, 9, 43, 0.92);
+      border: 1px solid rgba(246, 204, 106, 0.5);
+      color: #fff4d2;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .completion-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- نجوم خلفية خفيفة متلألئة -->
+  <div class="twinkle-field" id="twinkleField" aria-hidden="true"></div>
+
+  <!-- شاشة قفل باسورد السنة الجديدة -->
+  <section class="lock-screen" id="lockScreen" aria-label="شاشة القفل">
+    <div class="crescent-wrap" aria-hidden="true">
+      <svg class="crescent-svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="crescentGoldLock" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff0bd" />
+            <stop offset="55%" stop-color="#f6cc6a" />
+            <stop offset="100%" stop-color="#d49532" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M42.5 49.5C29.5 49.5 19 39 19 26C19 18.7 22.3 12.2 27.5 7.9C17.3 9.7 9.5 18.6 9.5 29.4C9.5 41.5 19.3 51.3 31.4 51.3C39.6 51.3 46.8 46.8 50.5 40.1C48.1 45.8 45.5 49.5 42.5 49.5Z"
+          fill="url(#crescentGoldLock)"
+        />
+      </svg>
+    </div>
+    <h1 class="lock-title">في سما معموله لينا احنا الاتنين</h1>
+    <p class="lock-subtitle">اكتب باسورد السنة الجديدة عشان تفتح</p>
+    <input
+      type="password"
+      inputmode="numeric"
+      id="passInput"
+      class="lock-input"
+      placeholder="••••"
+      maxlength="4"
+      autocomplete="off"
+    />
+    <button type="button" class="lock-btn" id="unlockBtn">افتح</button>
+    <div class="lock-error" id="lockError"></div>
+  </section>
+
+  <!-- الشاشة الرئيسية -->
+  <main class="app-frame" id="mainApp">
+    <div class="completion-toast" id="completionToast" role="status" aria-live="polite">
+      سمانا كملت... وكل نجمة فيها حكايتنا
+    </div>
+
+    <header class="header">
+      <div class="crescent-wrap" aria-hidden="true">
+        <svg class="crescent-svg small" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="crescentGoldMain" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fff0bd" />
+              <stop offset="55%" stop-color="#f6cc6a" />
+              <stop offset="100%" stop-color="#d49532" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M42.5 49.5C29.5 49.5 19 39 19 26C19 18.7 22.3 12.2 27.5 7.9C17.3 9.7 9.5 18.6 9.5 29.4C9.5 41.5 19.3 51.3 31.4 51.3C39.6 51.3 46.8 46.8 50.5 40.1C48.1 45.8 45.5 49.5 42.5 49.5Z"
+            fill="url(#crescentGoldMain)"
+          />
+        </svg>
+      </div>
+      <h1 class="brand-title">في سما معموله لينا احنا الاتنين</h1>
+      <div class="counter" id="counterText">0 من 10</div>
+    </header>
+
+    <div class="constellation-wrap">
+      <svg class="sky-svg" viewBox="0 0 400 400" id="skySvg" role="group" aria-label="كوكبة قلب من 10 نجوم">
+        <polygon class="heart-fill" id="heartFill" points="" />
+        <polygon class="heart-outline" id="heartOutline" points="" />
+        <g id="starsLayer"></g>
+      </svg>
+      <div class="heart-center-love" id="heartCenterLove" aria-hidden="true">بحبك يا مريومة ❤️</div>
+    </div>
+
+    <section class="message-area" aria-live="polite">
+      <p class="quote-text" id="quoteText">دوس على النجوم عشان تنوّر سمانا</p>
+
+      <div class="finale-box" id="finaleBox">
+        <p class="finale-lead">من بين كل النجوم،<br />اخترتك إنتي ❤️</p>
+        <p class="finale-question">سنة 2027 لينا سوا؟</p>
+        <div class="finale-actions">
+          <button type="button" class="choice-btn" data-answer="yes">أكيد</button>
+          <button type="button" class="choice-btn" data-answer="sure">طبعًا</button>
+        </div>
+      </div>
+
+      <div class="final-wish" id="finalWish">كل سنة وإحنا سوا ❤️</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // توليد نجوم خلفية خفيفة متلألئة
+      const twinkleField = document.getElementById('twinkleField');
+      for (let i = 0; i < 36; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'bg-star';
+        const size = (Math.random() * 2.2 + 1.1).toFixed(1);
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        dot.style.top = `${(Math.random() * 100).toFixed(1)}%`;
+        dot.style.setProperty('--dur', `${(Math.random() * 3.5 + 2.5).toFixed(1)}s`);
+        dot.style.setProperty('--delay', `${(Math.random() * 4).toFixed(1)}s`);
+        twinkleField.appendChild(dot);
+      }
+
+      // 10 نجوم موزعة في كوكبة قلب واسعة؛ النجمة رقم 4 سرية بدون أي نص بجانبها
+      const STARS = [
+        { x: 200, y: 138, secret: false, quote: 'أول مرة بدأنا نحكي فيها ما كنتش متخيل إنك هتاخدي يومي كله.' },
+        { x: 132, y: 76,  secret: false, quote: 'أحلى حاجة في يومي إن أسمع صوتك أو ألمح اسمك يا مريومة.' },
+        { x: 64,  y: 96,  secret: false, quote: 'هنفضل سوا لحد مانشيل رحاب ف حضننا يا ام رحاب' },
+        { x: 34,  y: 174, secret: false, quote: 'قربك لوحده بيهدّي دوشة دماغي من غير أي كلام.' },
+        { x: 96,  y: 268, secret: true,  quote: 'نجمة مستخبية على جنب عشان تفكرني إنك أحلى صدفة جتلي.' },
+        { x: 200, y: 356, secret: false, quote: 'حتى لما بنزعل من بعض، أول حد بيجي في بالي أحكيله هو إنتي.' },
+        { x: 304, y: 268, secret: false, quote: 'بنفهم بعض من نظرة ومن نص كلمة من غير ما نحتاج نشرح.' },
+        { x: 366, y: 174, secret: false, quote: 'أي زعل بينا قصير، واللي بيفضل ثابت إننا سوا.' },
+        { x: 336, y: 96,  secret: false, quote: 'لسه بفرح لما اسمك يظهر علي موبايلي' },
+        { x: 268, y: 76,  secret: false, quote: 'ولو الزمن رجع، هختارك تاني.' }
+      ];
+
+      const HEART_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const litSet = new Set();
+      let audioCtx = null;
+      let completedOnce = false;
+
+      const lockScreen = document.getElementById('lockScreen');
+      const passInput = document.getElementById('passInput');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const lockError = document.getElementById('lockError');
+      const counterText = document.getElementById('counterText');
+      const quoteText = document.getElementById('quoteText');
+      const starsLayer = document.getElementById('starsLayer');
+      const heartFill = document.getElementById('heartFill');
+      const heartOutline = document.getElementById('heartOutline');
+      const heartCenterLove = document.getElementById('heartCenterLove');
+      const completionToast = document.getElementById('completionToast');
+      const finaleBox = document.getElementById('finaleBox');
+      const finalWish = document.getElementById('finalWish');
+
+      function playTone(freq, duration, type, volume) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.055, audioCtx.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration + 0.02);
+        } catch (_) {}
+      }
+
+      function playUnlockSound() {
+        playTone(523.25, 0.22, 'sine', 0.05);
+        setTimeout(() => playTone(659.25, 0.25, 'sine', 0.05), 110);
+        setTimeout(() => playTone(783.99, 0.4, 'triangle', 0.05), 220);
+      }
+
+      function playStarChime(index, isSecret) {
+        const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.5];
+        const freq = isSecret ? 1396.91 : scale[index % scale.length];
+        playTone(freq, isSecret ? 0.55 : 0.32, isSecret ? 'triangle' : 'sine', 0.06);
+      }
+
+      function normalizeDigits(str) {
+        return str
+          .trim()
+          .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+          .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+      }
+
+      function attemptUnlock() {
+        const normalized = normalizeDigits(passInput.value);
+        if (normalized === '2027') {
+          lockError.textContent = '';
+          playUnlockSound();
+          lockScreen.classList.add('hidden');
+        } else {
+          lockError.textContent = 'الباسورد غلط، جرّب 2027 أو ٢٠٢٧';
+          passInput.classList.remove('shake');
+          void passInput.offsetWidth;
+          passInput.classList.add('shake');
+          passInput.value = '';
+          passInput.focus();
+        }
+      }
+
+      unlockBtn.addEventListener('click', attemptUnlock);
+      passInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') attemptUnlock();
+      });
+
+      function starPoints(cx, cy, outerR, innerR) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? outerR : innerR;
+          pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+        }
+        return pts.join(' ');
+      }
+
+      const heartPolyStr = HEART_ORDER.map((i) => `${STARS[i].x},${STARS[i].y}`).join(' ');
+      heartFill.setAttribute('points', heartPolyStr);
+      heartOutline.setAttribute('points', heartPolyStr);
+
+      const progressOutline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      progressOutline.setAttribute('fill', 'none');
+      progressOutline.setAttribute('stroke', 'rgba(245, 200, 98, 0.72)');
+      progressOutline.setAttribute('stroke-width', '2.3');
+      progressOutline.setAttribute('stroke-linejoin', 'round');
+      progressOutline.setAttribute('stroke-linecap', 'round');
+      heartOutline.parentNode.insertBefore(progressOutline, heartOutline);
+
+      function updateProgressiveHeart() {
+        const litCoords = HEART_ORDER
+          .filter((idx) => litSet.has(idx))
+          .map((idx) => `${STARS[idx].x},${STARS[idx].y}`);
+        progressOutline.setAttribute('points', litCoords.join(' '));
+      }
+
+      STARS.forEach((star, idx) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('star-group');
+        if (star.secret) g.classList.add('secret');
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `نجمة ${idx + 1}`);
+
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.classList.add('star-shape');
+        poly.setAttribute('points', starPoints(star.x, star.y, 17, 7.5));
+
+        g.appendChild(poly);
+
+        const activate = () => {
+          litSet.add(idx);
+          g.classList.add('lit');
+          counterText.textContent = `${litSet.size} من 10`;
+          quoteText.textContent = star.quote;
+          updateProgressiveHeart();
+          playStarChime(idx, star.secret);
+
+          if (litSet.size === STARS.length && !completedOnce) {
+            completedOnce = true;
+            progressOutline.setAttribute('points', '');
+            heartOutline.classList.add('visible');
+            heartFill.classList.add('visible');
+            heartCenterLove.setAttribute('aria-hidden', 'false');
+            heartCenterLove.classList.add('visible');
+            finaleBox.classList.add('visible');
+            completionToast.classList.add('visible');
+            setTimeout(() => {
+              completionToast.classList.remove('visible');
+            }, 4400);
+          }
+        };
+
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+
+        starsLayer.appendChild(g);
+      });
+
+      document.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playUnlockSound();
+          finaleBox.classList.remove('visible');
+          finaleBox.style.display = 'none';
+          finalWish.classList.add('visible');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
